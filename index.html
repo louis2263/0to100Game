@@ -62,6 +62,14 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 .voicebox{display:none;text-align:center;background:#ffc93c1c;border:2px solid var(--gold);border-radius:16px;padding:12px;margin:10px 0}
 .voicebox.on{display:block}
 .voicebox .vnum{font-size:40px;font-weight:900;color:var(--gold)}
+.listenbox{display:none;text-align:center;background:#ffc93c26;border:3px solid var(--gold);border-radius:20px;padding:18px 14px;margin:10px 0;box-shadow:0 0 26px #ffc93c55}
+.listenbox.on{display:block}
+.listenbox .mic{font-size:56px;line-height:1.1;animation:micpulse 1s ease-in-out infinite}
+@keyframes micpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.listenbox .ltitle{font-size:36px;font-weight:900;color:var(--gold);margin:4px 0}
+.listenbox .lstatus{font-size:18px;font-weight:700;line-height:1.5}
+.listenbox .lheard{min-height:34px;font-size:26px;font-weight:900;margin:8px 0 2px;color:#fff}
+.listenbox .bigbtn{margin-bottom:0}
 .hist{list-style:none;margin:0;padding:0}
 .hist li{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid #ffffff14;font-size:16px}
 .hist .g{font-weight:900;font-variant-numeric:tabular-nums}
@@ -90,7 +98,7 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 #debugLog{display:none;max-height:32dvh;overflow:auto;font-size:12px;line-height:1.5;color:#cfe3ff;white-space:pre-wrap;word-break:break-all;margin-top:6px}
 #debugLog.on{display:block}
 @media (min-aspect-ratio:3/4){#cover img{object-fit:contain}}
-@media (prefers-reduced-motion:reduce){.balloon{transition:none}}
+@media (prefers-reduced-motion:reduce){.balloon{transition:none}.listenbox .mic{animation:none}}
 </style>
 </head>
 <body>
@@ -103,11 +111,11 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 <div class="wrap">
   <section class="screen" id="scr-home">
     <h1>開口中</h1>
-    <p class="sub">0 至 100，估中嗰個中伏！範圍越收越窄，小心開口。</p>
+    <p class="sub">0 至 100，範圍越收越窄，小心開口！</p>
     <button class="bigbtn blue" id="goSolo">單機模式<small>一部手機傳住玩，唔使入名，直接玩</small></button>
     <button class="bigbtn red" id="goMulti">多機模式（多人）<small>一人一部手機，入房一齊玩</small></button>
     <div class="card"><h2>玩法</h2>
-      <p class="hint">每鋪有一個秘密數字喺 0 同 100 之間。輪流估一個數字，估完範圍會收窄；邊個啱啱估中秘密數字，邊個中伏，嗰鋪即時完結。冇時間限制，慢慢諗。</p>
+      <p class="hint">每鋪有一個秘密數字喺 0 同 100 之間。輪流估一個數字，估完範圍會收窄，嗰鋪喺有人估中嗰陣即時完結。兩種玩法揀：<b>中伏模式</b>估中就輸；<b>估中勝利模式</b>估中就贏。冇時間限制，慢慢諗。</p>
     </div>
   </section>
 
@@ -115,7 +123,12 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
     <h1>單機模式</h1>
     <p class="sub">一部手機傳住玩，輪到邊個就邊個估。</p>
     <div class="card">
-      <h2>玩幾多鋪？</h2>
+      <h2>遊戲方式</h2>
+      <div class="chips" id="soloStyle">
+        <button class="chip sel" data-v="trap">中伏模式<small style="display:block;font-weight:600">估中就輸</small></button>
+        <button class="chip" data-v="win">估中勝利模式<small style="display:block;font-weight:600">估中就贏</small></button>
+      </div>
+      <label class="lab">玩幾多鋪？</label>
       <div class="chips" id="soloRounds">
         <button class="chip sel" data-v="1">玩一鋪</button>
         <button class="chip" data-v="3">玩三鋪</button>
@@ -146,6 +159,11 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
     <p class="sub" id="lobbySub">等朋友入房，講房號俾佢哋聽。</p>
     <div class="card" id="hostSettings">
       <h2>房主設定</h2>
+      <label class="lab">遊戲方式</label>
+      <div class="chips" id="setStyle">
+        <button class="chip sel" data-v="trap">中伏模式（估中輸）</button>
+        <button class="chip" data-v="win">估中勝利（估中贏）</button>
+      </div>
       <label class="lab">組別</label>
       <div class="chips" id="setMode">
         <button class="chip sel" data-v="solo">個人組別（自己出賽）</button>
@@ -180,7 +198,7 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
     <div class="turnbar" id="turnBar"></div>
     <div class="stage">
       <div class="board lo"><div class="cap">大過</div><div class="num" id="loNum">0</div></div>
-      <div class="mid"><div class="balloon" id="balloon"></div><div class="q">中伏數字？</div></div>
+      <div class="mid"><div class="balloon" id="balloon"></div><div class="q" id="midLabel">中伏數字？</div></div>
       <div class="board hi"><div class="cap">細過</div><div class="num" id="hiNum">100</div></div>
     </div>
     <div id="playArea">
@@ -189,6 +207,13 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
       <div class="keypad" id="keypad"></div>
       <button class="bigbtn gold" id="submitBtn">開口！</button>
       <button class="bigbtn ghost" id="voiceBtn" style="display:none">🎤 講數字（語音輸入）</button>
+      <div class="listenbox" id="listenBox" role="status" aria-live="polite">
+        <div class="mic">🎤</div>
+        <div class="ltitle" id="listenTitle">講緊…</div>
+        <div class="lstatus" id="listenStatus">收音中，講數字啦（例如：五十）</div>
+        <div class="lheard" id="listenHeard"></div>
+        <button class="bigbtn ghost" id="voiceCancel">取消語音</button>
+      </div>
       <div class="voicebox" id="voiceBox">
         <div>聽到你講：</div><div class="vnum" id="voiceNum">—</div>
         <div class="row">
@@ -198,14 +223,14 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
       </div>
     </div>
     <div class="card"><h2>估過嘅數字</h2><ul class="hist" id="histList"></ul></div>
-    <div class="card"><h2>累積中伏</h2><ul class="plist" id="scoreList"></ul></div>
+    <div class="card"><h2 id="scoreTitle">累積中伏</h2><ul class="plist" id="scoreList"></ul></div>
     <button class="bigbtn ghost" id="skipBtn" style="display:none">房主：跳過呢位（佢唔喺度）</button>
     <button class="bigbtn ghost" id="quitGameBtn">離開</button>
   </section>
 
   <section class="screen" id="scr-end">
     <div class="card boom">
-      <div class="big">💥</div>
+      <div class="big" id="endIcon">💥</div>
       <h2 id="endTitle">中伏啦！</h2>
       <div class="hint" id="endWho"></div>
       <div class="num" id="endNum">?</div>
@@ -229,7 +254,7 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 "use strict";
-var VERSION="v2026.12.30.1";
+var VERSION="v2026.12.30.3";
 document.getElementById("ver").textContent=VERSION;
 var $=function(id){return document.getElementById(id)};
 function num(v){var n=Number(v);return isFinite(n)?Math.round(n):0}
@@ -288,7 +313,7 @@ function chipSet(id,v){$(id).querySelectorAll(".chip").forEach(function(c){
 var guessStr="";
 (function buildKeypad(){var kp=$("keypad"),keys=["1","2","3","4","5","6","7","8","9","清除","0","⌫"];
   keys.forEach(function(k){var b=document.createElement("button");b.className="key"+(k.length>1||k==="⌫"?" fn":"");b.textContent=k;
-    b.onclick=function(){audio();beep(520,0.05,"sine",0.05);
+    b.onclick=function(){audio();cancelVoice("改用鍵盤");beep(520,0.05,"sine",0.05);
       if(k==="清除")guessStr="";else if(k==="⌫")guessStr=guessStr.slice(0,-1);
       else if(guessStr.length<3)guessStr=(guessStr==="0"?"":guessStr)+k;
       renderGuess()};kp.appendChild(b)})})();
@@ -296,50 +321,180 @@ function renderGuess(){$("guessDisp").textContent=guessStr===""?"—":guessStr;$
 function guessError(m){$("guessErr").textContent=m;$("guessDisp").classList.add("bad");beep(200,0.2,"square",0.08);log("估數字唔得："+m)}
 
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-var voiceValue=null;
+var voiceValue=null,voiceRec=null,voiceSession=null;
+var VOICE_LANGS=["yue-Hant-HK","zh-HK"];
 if(SR){$("voiceBtn").style.display="block";log("支援語音輸入")}else log("唔支援語音輸入，隱藏語音掣");
 function parseSpokenNumber(t){
-  t=String(t||"").replace(/\s/g,"");
+  t=String(t||"").replace(/[０-９]/g,function(c){return String(c.charCodeAt(0)-65296)})
+    .replace(/[\s，。,.、!！?？]/g,"");
   var m=t.match(/\d{1,3}/);if(m)return parseInt(m[0],10);
   var dig={"零":0,"〇":0,"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
-  if(t.indexOf("百")>=0)return 100;
-  var shi=t.indexOf("十");
-  if(shi>=0){var a=shi===0?1:(dig[t[shi-1]]!=null?dig[t[shi-1]]:NaN);
-    var b=shi===t.length-1?0:(dig[t[shi+1]]!=null?dig[t[shi+1]]:NaN);
-    if(isNaN(a)||isNaN(b))return null;return a*10+b}
-  if(t.length===1&&dig[t]!=null)return dig[t];
-  if(t.length===2&&dig[t[0]]!=null&&dig[t[1]]!=null)return dig[t[0]]*10+dig[t[1]];
+  var D="[一二兩三四五六七八九]";
+  m=t.match(new RegExp("("+D+")?百(?:("+D+")十("+D+")?|零?("+D+"))?"));
+  if(m)return (m[1]?dig[m[1]]:1)*100+(m[2]?dig[m[2]]*10+(m[3]?dig[m[3]]:0):(m[4]?dig[m[4]]:0));
+  m=t.match(/([廿卅卌])([一二兩三四五六七八九])?/);
+  if(m)return {"廿":20,"卅":30,"卌":40}[m[1]]+(m[2]?dig[m[2]]:0);
+  m=t.match(new RegExp("("+D+")?十("+D+")?"));
+  if(m)return (m[1]?dig[m[1]]:1)*10+(m[2]?dig[m[2]]:0);
+  m=t.match(/([零〇一二兩三四五六七八九])([零〇一二兩三四五六七八九])/);
+  if(m)return dig[m[1]]*10+dig[m[2]];
+  m=t.match(/[零〇一二兩三四五六七八九]/);
+  if(m)return dig[m[0]];
   return null}
-$("voiceBtn").onclick=function(){if(!SR)return;audio();
-  var r;try{r=new SR()}catch(e){guessError("語音輸入開唔到");return}
-  r.lang="yue-Hant-HK";r.interimResults=false;r.maxAlternatives=3;
-  $("voiceBtn").textContent="🎤 聽緊…講數字啦";log("語音輸入開始");
-  var done=false;
-  r.onresult=function(ev){done=true;var alts=[],i;
-    for(i=0;i<ev.results[0].length;i++)alts.push(ev.results[0][i].transcript);
-    log("語音認到："+alts.join(" / "));
-    var val=null;for(i=0;i<alts.length;i++){val=parseSpokenNumber(alts[i]);if(val!=null)break}
-    if(val==null){guessError("聽唔明係邊個數字，再講一次或者用鍵盤");return}
-    voiceValue=val;$("voiceNum").textContent=val;$("voiceBox").classList.add("on");speak("聽到"+val+"，啱唔啱？")};
-  r.onerror=function(ev){log("語音輸入錯誤 "+ev.error);
-    if(ev.error!=="aborted")guessError("語音輸入唔得（"+ev.error+"），用鍵盤啦")};
-  r.onend=function(){$("voiceBtn").textContent="🎤 講數字（語音輸入）";if(!done)log("語音輸入完，冇結果")};
-  try{r.start()}catch(e){guessError("語音輸入開唔到："+e.message)}};
+function setListenUI(title,status,heard){
+  $("listenBox").classList.add("on");
+  if(title!=null)$("listenTitle").textContent=title;
+  if(status!=null)$("listenStatus").textContent=status;
+  if(heard!=null)$("listenHeard").textContent=heard?"聽到：「"+heard+"」":"";
+  $("voiceBtn").textContent="🎤 講緊…撳多次取消";
+  $("listenBox").scrollIntoView({block:"nearest"})}
+function hideListenUI(){
+  $("listenBox").classList.remove("on");
+  $("voiceBtn").textContent="🎤 講數字（語音輸入）"}
+function voiceErrorText(code){
+  if(code==="no-speech")return "聽唔到聲，拎近啲、講大聲啲再試，或者用鍵盤";
+  if(code==="not-allowed"||code==="service-not-allowed")
+    return "未准用咪高峰：去瀏覽器設定，俾呢個網站用咪，或者用鍵盤";
+  if(code==="audio-capture")return "搵唔到咪高峰，檢查下部機，或者用鍵盤";
+  if(code==="network")return "語音服務連唔到網絡，檢查網絡再試，或者用鍵盤";
+  if(code==="language-not-supported")return "呢部機唔支援廣東話語音輸入，用鍵盤啦";
+  if(code==="aborted")return "語音輸入已取消";
+  return "語音輸入唔得（"+code+"），再試一次或者用鍵盤"}
+function clearVoiceTimers(session){
+  if(session.timer)clearTimeout(session.timer);
+  if(session.interimTimer)clearTimeout(session.interimTimer);
+  if(session.speechTimer)clearTimeout(session.speechTimer);
+  session.timer=session.interimTimer=session.speechTimer=null}
+function acceptVoiceValue(session,val,transcript,source){
+  if(session.accepted)return;
+  session.accepted=true;clearVoiceTimers(session);
+  setTimeout(function(){endVoiceSession(session)},1500);
+  log("語音數字 "+val+"（"+source+"，原文「"+transcript+"」，"+session.lang+"）");
+  try{if(voiceRec)voiceRec.stop()}catch(e){}
+  hideListenUI();
+  if(val<0||val>100){guessError("聽到 "+val+"，唔喺 0 至 100，再講一次或者用鍵盤");return}
+  voiceValue=val;$("voiceNum").textContent=val;$("voiceBox").classList.add("on");
+  vibrate(80);speak("聽到"+val+"，啱唔啱？")}
+function cancelVoice(reason){
+  if(!voiceSession||voiceSession.ended)return;
+  var session=voiceSession;
+  if(session.accepted){try{if(voiceRec)voiceRec.stop()}catch(e){}return}
+  session.cancelled=true;session.ended=true;clearVoiceTimers(session);
+  var rec=voiceRec;
+  if(voiceSession===session){voiceSession=null;voiceRec=null}
+  log("取消語音輸入："+reason);
+  try{if(rec)rec.abort()}catch(e){}
+  hideListenUI()}
+function endVoiceSession(session){
+  if(session.ended)return;
+  session.ended=true;
+  clearVoiceTimers(session);
+  if(voiceSession===session){voiceSession=null;voiceRec=null}
+  if(session.accepted||session.cancelled){hideListenUI();return}
+  var interimVal=session.interim?parseSpokenNumber(session.interim):null;
+  if(interimVal!=null){acceptVoiceValue(session,interimVal,session.interim,"即時結果");return}
+  var heard=session.finalText||session.interim;
+  var canFallback=session.attempt<VOICE_LANGS.length-1&&
+    session.errorCode!=="not-allowed"&&session.errorCode!=="service-not-allowed"&&
+    session.errorCode!=="audio-capture"&&session.errorCode!=="network";
+  if(canFallback){
+    log("語音第"+(session.attempt+1)+"次冇數字（"+session.lang+
+      (session.errorCode?"，錯誤 "+session.errorCode:"")+
+      (heard?"，聽到「"+heard+"」":"，冇結果")+"），轉 "+VOICE_LANGS[session.attempt+1]+" 再聽");
+    setListenUI("再講一次…","聽唔清，轉咗語言再聽緊，講數字啦（例如：五十）","");
+    vibrate(60);
+    setTimeout(function(){if(!voiceSession)startVoiceAttempt(session.attempt+1)},450);
+    return}
+  hideListenUI();
+  if(session.errorCode)guessError(voiceErrorText(session.errorCode));
+  else if(heard)guessError("聽到「"+heard+"」，但唔係數字，再撳🎤講一次（例如：五十），或者用鍵盤");
+  else guessError("聽唔到數字，再撳🎤講一次，拎近啲講大聲啲，或者用鍵盤");
+  log("語音輸入完，冇數字"+(heard?"，聽到「"+heard+"」":"，冇結果"))}
+function startVoiceAttempt(attempt){
+  var lang=VOICE_LANGS[attempt],r;
+  try{r=new SR()}catch(e){hideListenUI();guessError("語音輸入開唔到，用鍵盤啦");log("語音建立失敗 "+e.message);return}
+  var session={attempt:attempt,lang:lang,interim:"",finalText:"",errorCode:"",
+    accepted:false,cancelled:false,ended:false,timer:null,interimTimer:null,speechTimer:null};
+  voiceSession=session;voiceRec=r;
+  r.lang=lang;r.continuous=true;r.interimResults=true;r.maxAlternatives=5;
+  setListenUI(attempt===0?"講緊…":"再講一次…",
+    "收音中，講數字啦（例如：五十）","");
+  r.onstart=function(){log("語音輸入開始 "+lang+"（第"+(attempt+1)+"次）")};
+  r.onaudiostart=function(){log("語音收音開始 "+lang);
+    if(voiceSession===session)setListenUI(null,"收音中，講數字啦（例如：五十）",null)};
+  r.onspeechstart=function(){log("語音聽到聲");
+    if(session.speechTimer)clearTimeout(session.speechTimer);
+    if(voiceSession===session)setListenUI(null,"聽到聲喇，講埋個數字…",null)};
+  r.onspeechend=function(){log("語音講完聲，等結果");
+    if(session.speechTimer)clearTimeout(session.speechTimer);
+    session.speechTimer=setTimeout(function(){
+      if(voiceSession!==session||session.accepted||session.cancelled)return;
+      var val=session.interim?parseSpokenNumber(session.interim):null;
+      if(val!=null)acceptVoiceValue(session,val,session.interim,"講完後即時結果")},1500)};
+  r.onresult=function(ev){
+    if(voiceSession!==session||session.accepted||session.cancelled)return;
+    for(var i=ev.resultIndex;i<ev.results.length;i++){
+      var res=ev.results[i],alts=[],j;
+      for(j=0;j<res.length;j++)alts.push(res[j].transcript);
+      if(res.isFinal){
+        session.finalText+=alts[0]||"";
+        log("語音最終結果："+alts.join(" / "));
+        for(j=0;j<alts.length;j++){
+          var val=parseSpokenNumber(alts[j]);
+          if(val!=null){acceptVoiceValue(session,val,alts[j],"最終結果");return}}
+        setListenUI(null,"聽到，但唔係數字，講多次數字啦（例如：五十）",session.finalText);
+      }else{
+        var heard=alts[0]||"";
+        if(heard&&heard!==session.interim){
+          session.interim=heard;log("語音即時結果："+heard);
+          setListenUI(null,"聽緊…講埋個數字",heard);
+          if(session.interimTimer)clearTimeout(session.interimTimer);
+          if(parseSpokenNumber(heard)!=null)
+            session.interimTimer=setTimeout(function(){
+              if(voiceSession!==session||session.accepted||session.cancelled)return;
+              var val=parseSpokenNumber(session.interim);
+              if(val!=null)acceptVoiceValue(session,val,session.interim,"即時結果穩定")},3000)}}}};
+  r.onerror=function(ev){
+    session.errorCode=ev.error||"unknown";
+    log("語音輸入錯誤 "+session.errorCode+"（"+lang+"）");
+    if(session.errorCode==="not-allowed"||session.errorCode==="service-not-allowed"||
+       session.errorCode==="audio-capture"||session.errorCode==="network")
+      setTimeout(function(){endVoiceSession(session)},600)};
+  r.onend=function(){log("語音輸入結束 "+lang);endVoiceSession(session)};
+  session.timer=setTimeout(function(){
+    log("語音輸入等太耐（8秒），停低佢");
+    try{r.stop()}catch(e){}
+    setTimeout(function(){endVoiceSession(session)},1200)},8000);
+  try{r.start()}catch(e){
+    session.ended=true;voiceSession=null;voiceRec=null;hideListenUI();
+    guessError("語音輸入開唔到："+e.message+"，用鍵盤啦");
+    log("語音 start 失敗 "+e.message)}}
+$("voiceBtn").onclick=function(){
+  if(!SR)return;
+  if(voiceSession&&!voiceSession.ended){cancelVoice("撳多次語音掣");return}
+  audio();
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  voiceValue=null;$("voiceBox").classList.remove("on");$("guessErr").textContent="";
+  vibrate(60);startVoiceAttempt(0)};
+$("voiceCancel").onclick=function(){cancelVoice("撳取消掣")};
 $("voiceNo").onclick=function(){voiceValue=null;$("voiceBox").classList.remove("on");log("取消語音數字")};
 $("voiceYes").onclick=function(){if(voiceValue==null)return;
   guessStr=String(voiceValue);voiceValue=null;$("voiceBox").classList.remove("on");
   renderGuess();log("確認語音數字 "+guessStr);submitGuess()};
 
-function scoreRows(scores,teamMode){
+function isWinStyle(style){return style==="win"}
+function styleWord(style){return isWinStyle(style)?"勝利":"中伏"}
+function scoreRows(scores,teamMode,style){
+  var w=styleWord(style);
   var rows=scores.map(function(s){
     return "<li class='"+(s.me?"me ":"")+(s.now?"now":"")+"'><span class='nm'>"+esc(s.name)+
       (teamMode&&s.team?" <span class='tag "+s.team+"'>"+s.team+"組</span>":"")+
       (s.online===false?" <span class='off'>離線</span>":"")+
-      "</span><span class='hits'>中伏 "+num(s.hits)+" 次</span></li>"}).join("");
+      "</span><span class='hits'>"+w+" "+num(s.hits)+" 次</span></li>"}).join("");
   if(teamMode){
     var ta=0,tb=0;scores.forEach(function(s){if(s.team==="A")ta+=num(s.hits);if(s.team==="B")tb+=num(s.hits)});
-    rows+="<li><span class='nm'><span class='tag A'>A組</span> 合共</span><span class='hits'>中伏 "+num(ta)+" 次</span></li>"+
-          "<li><span class='nm'><span class='tag B'>B組</span> 合共</span><span class='hits'>中伏 "+num(tb)+" 次</span></li>";
+    rows+="<li><span class='nm'><span class='tag A'>A組</span> 合共</span><span class='hits'>"+w+" "+num(ta)+" 次</span></li>"+
+          "<li><span class='nm'><span class='tag B'>B組</span> 合共</span><span class='hits'>"+w+" "+num(tb)+" 次</span></li>";
   }
   return rows}
 function renderStage(v){
@@ -351,12 +506,15 @@ function renderStage(v){
   else if(v.myTurn)$("turnBar").innerHTML="輪到<span class='who'>你</span>估！";
   else $("turnBar").innerHTML="輪到 <span class='who'>"+esc(v.turnName)+"</span> 估";
   var canPlay=v.myTurn!==false;
+  if(!canPlay)cancelVoice("未輪到你");
   $("playArea").style.opacity=canPlay?"1":"0.45";
   $("submitBtn").disabled=!canPlay;$("voiceBtn").disabled=!canPlay;
   $("histList").innerHTML=v.history.length
     ?v.history.slice().reverse().map(function(h){return "<li><span>"+esc(h.name)+"</span><span class='g'>"+num(h.guess)+"</span></li>"}).join("")
     :"<li><span class='hint'>未有人估，範圍 0 至 100</span></li>";
-  $("scoreList").innerHTML=scoreRows(v.scores,v.teamMode);
+  $("midLabel").textContent=isWinStyle(v.style)?"幸運數字？":"中伏數字？";
+  $("scoreTitle").textContent="累積"+styleWord(v.style);
+  $("scoreList").innerHTML=scoreRows(v.scores,v.teamMode,v.style);
 }
 function validateGuess(lo,hi){
   if(guessStr===""){guessError("打個數字先啦");return null}
@@ -364,22 +522,27 @@ function validateGuess(lo,hi){
   if(isNaN(g)||g<=lo||g>=hi){guessError("要估大過 "+lo+"、細過 "+hi+" 嘅數字");return null}
   return g}
 function showEnd(o){
-  $("endTitle").textContent=o.final?"全場完結！":"中伏啦！";
-  $("endWho").textContent=o.hitName?("💥 "+o.hitName+" 開口中，估中咗！"):"";
+  var win=isWinStyle(o.style),w=styleWord(o.style);
+  $("endIcon").textContent=win?"🎉":"💥";
+  $("endTitle").textContent=o.final?"全場完結！":(win?"估中勝利！":"中伏啦！");
+  $("endWho").textContent=o.hitName?((win?"🎉 ":"💥 ")+o.hitName+(win?" 開口中，估中勝利！":" 開口中，估中咗！")):"";
   $("endNum").textContent=num(o.number);
-  $("endSub").textContent=o.final?"邊個累積中伏最少，邊個最醒目。":("第 "+o.round+" 鋪完結，仲有 "+(o.rounds-o.round)+" 鋪。");
-  $("endScoreTitle").textContent=o.final?"最終成績（累積中伏，越少越好）":"累積中伏";
-  var sorted=o.scores.slice().sort(function(a,b){return num(a.hits)-num(b.hits)});
+  $("endSub").textContent=o.final?(win?"邊個累積勝利最多，邊個最醒目。":"邊個累積中伏最少，邊個最醒目。"):("第 "+o.round+" 鋪完結，仲有 "+(o.rounds-o.round)+" 鋪。");
+  $("endScoreTitle").textContent=o.final?("最終成績（累積"+w+"，"+(win?"越多越好":"越少越好")+"）"):("累積"+w);
+  var sorted=o.scores.slice().sort(function(a,b){return win?num(b.hits)-num(a.hits):num(a.hits)-num(b.hits)});
   var medals=["🥇","🥈","🥉"];
   $("endScoreList").innerHTML=sorted.map(function(s,i){
     return "<li class='"+(s.me?"me":"")+"'><span class='nm'>"+(o.final&&medals[i]?medals[i]+" ":"")+esc(s.name)+
       (o.teamMode&&s.team?" <span class='tag "+s.team+"'>"+s.team+"組</span>":"")+
-      "</span><span class='hits'>中伏 "+num(s.hits)+" 次</span></li>"}).join("");
+      "</span><span class='hits'>"+w+" "+num(s.hits)+" 次</span></li>"}).join("");
   if(o.teamMode){
     var ta=0,tb=0;o.scores.forEach(function(s){if(s.team==="A")ta+=num(s.hits);if(s.team==="B")tb+=num(s.hits)});
-    $("endScoreList").innerHTML+="<li><span class='nm'><span class='tag A'>A組</span> 合共</span><span class='hits'>中伏 "+num(ta)+" 次</span></li>"+
-      "<li><span class='nm'><span class='tag B'>B組</span> 合共</span><span class='hits'>中伏 "+num(tb)+" 次</span></li>";
-    if(o.final)$("endSub").textContent=(ta===tb?"兩組打和！":(ta<tb?"A組中伏較少，A組贏！":"B組中伏較少，B組贏！"))+" 個人成績如下。";
+    $("endScoreList").innerHTML+="<li><span class='nm'><span class='tag A'>A組</span> 合共</span><span class='hits'>"+w+" "+num(ta)+" 次</span></li>"+
+      "<li><span class='nm'><span class='tag B'>B組</span> 合共</span><span class='hits'>"+w+" "+num(tb)+" 次</span></li>";
+    if(o.final){
+      var aWins=win?ta>tb:ta<tb,bWins=win?tb>ta:tb<ta;
+      $("endSub").textContent=(ta===tb?"兩組打和！":(aWins?("A組"+w+(win?"較多":"較少")+"，A組贏！"):("B組"+w+(win?"較多":"較少")+"，B組贏！")))+" 個人成績如下。";
+    }
   }
   var nb=$("nextBtn");
   nb.style.display=o.canNext?"block":"none";
@@ -390,15 +553,19 @@ function showEnd(o){
 /* SOLO */
 var solo=null;
 chipGroup("soloRounds",function(){});
+chipGroup("soloStyle",function(){});
 $("goSolo").onclick=function(){show("scr-soloSetup")};
 $("soloStart").onclick=function(){
   var rounds=parseInt($("soloRounds").querySelector(".sel").getAttribute("data-v"),10);
-  solo={rounds:rounds,round:1,hits:0,lo:0,hi:100,seed:newSeed(),history:[]};
-  log("單機開始 "+rounds+" 鋪");guessStr="";renderGuess();
-  renderSolo();show("scr-game");speak("開口中，零至一百，邊個估先？")};
+  var style=$("soloStyle").querySelector(".sel").getAttribute("data-v");
+  solo={rounds:rounds,round:1,hits:0,lo:0,hi:100,seed:newSeed(),history:[],style:style};
+  log("單機開始 "+rounds+" 鋪 方式"+style);guessStr="";renderGuess();
+  renderSolo();show("scr-game");
+  speak("開口中，"+(isWinStyle(style)?"估中勝利模式":"中伏模式")+"，0至100，邊個估先？")};
 function renderSolo(){
   renderStage({lo:solo.lo,hi:solo.hi,round:solo.round,rounds:solo.rounds,turnName:null,myTurn:true,
-    history:solo.history,teamMode:false,scores:[{name:"累積中伏（全場）",hits:solo.hits}]});
+    history:solo.history,teamMode:false,style:solo.style,
+    scores:[{name:"累積"+styleWord(solo.style)+"（全場）",hits:solo.hits}]});
   $("skipBtn").style.display="none";
 }
 function soloGuess(g){
@@ -406,17 +573,19 @@ function soloGuess(g){
   solo.history.push({name:"第 "+(solo.history.length+1)+" 位",guess:g});
   if(g===secret){
     solo.hits++;popSound();vibrate([200,80,200]);
+    if(isWinStyle(solo.style)){beep(784,0.18);setTimeout(function(){beep(988,0.22)},140);
+      setTimeout(function(){beep(1319,0.3)},300)}
     $("balloon").classList.add("pop");
-    log("單機中伏 第"+solo.round+"鋪 累積"+solo.hits);
-    speak("中伏啦！係"+secret);
-    var final=solo.round>=solo.rounds,round=solo.round,rounds=solo.rounds,hits=solo.hits;
-    setTimeout(function(){showEnd({hitName:"呢位朋友",number:secret,round:round,rounds:rounds,
-      scores:[{name:"累積中伏（全場）",hits:hits}],teamMode:false,final:final,
+    log("單機"+styleWord(solo.style)+" 第"+solo.round+"鋪 累積"+solo.hits);
+    speak(isWinStyle(solo.style)?("估中勝利！係"+secret):("中伏啦！係"+secret));
+    var final=solo.round>=solo.rounds,round=solo.round,rounds=solo.rounds,hits=solo.hits,style=solo.style;
+    setTimeout(function(){showEnd({hitName:"呢位朋友",number:secret,round:round,rounds:rounds,style:style,
+      scores:[{name:"累積"+styleWord(style)+"（全場）",hits:hits}],teamMode:false,final:final,
       canNext:true,nextLabel:final?"再玩一次":"下一鋪"})},650);
   }else{
     if(g<secret)solo.lo=g;else solo.hi=g;
     beep(880,0.12);guessStr="";renderGuess();renderSolo();
-    speak("大過"+solo.lo+"，細過"+solo.hi+"，下一位");
+    speak(solo.lo+"至"+solo.hi+"，下一位");
   }
 }
 
@@ -456,7 +625,7 @@ $("createBtn").onclick=function(){
     if(cur&&!isShell(cur)){clearTimeout(watchdog);$("createBtn").disabled=false;
       entryError("房號撞咗，再撳一次開新房");log("開房撞號 "+code);return}
     var data={hostId:id,phase:"lobby",createdAt:Date.now(),
-      settings:{mode:"solo",assign:"free",rounds:1},players:{}};
+      settings:{mode:"solo",assign:"free",rounds:1,style:"trap"},players:{}};
     data.players[id]={name:name,team:null,joinedAt:Date.now(),hits:0,online:true};
     return roomRef(code).set(data).then(function(){
       clearTimeout(watchdog);$("createBtn").disabled=false;
@@ -549,6 +718,7 @@ function pushSettings(patch){
   roomRef(me.code).child("settings").update(patch)
     .then(function(){log("設定更新 "+JSON.stringify(patch))})
     .catch(function(e){log("設定更新失敗 "+e.message)})}
+chipGroup("setStyle",function(v){pushSettings({style:v})});
 chipGroup("setMode",function(v){pushSettings({mode:v})});
 chipGroup("setAssign",function(v){pushSettings({assign:v})});
 chipGroup("setRounds",function(v){pushSettings({rounds:parseInt(v,10)})});
@@ -570,7 +740,7 @@ function startRoundData(r,round){
 $("startBtn").onclick=function(){
   if(!room||!me.isHost)return;
   var players=sortedPlayers(room);
-  log("房主撳開始 人數"+players.length+" 模式"+room.settings.mode);
+  log("房主撳開始 人數"+players.length+" 模式"+room.settings.mode+" 方式"+(room.settings.style||"trap"));
   if(players.length<2){$("lobbyHint").textContent="最少要2個人先玩得，等多個朋友入房啦。";return}
   var updates={};
   if(room.settings.mode==="team"){
@@ -615,7 +785,8 @@ function renderLobby(r){
   $("lobbyCode").textContent=me.code;
   var players=sortedPlayers(r);
   $("playerCount").textContent=players.length;
-  var st=r.settings||{mode:"solo",assign:"free",rounds:1};
+  var st=r.settings||{mode:"solo",assign:"free",rounds:1,style:"trap"};
+  chipSet("setStyle",st.style||"trap");
   chipSet("setMode",st.mode);chipSet("setAssign",st.assign);chipSet("setRounds",st.rounds);
   $("assignWrap").style.display=st.mode==="team"?"block":"none";
   $("assignHint").textContent=st.assign==="auto"
@@ -660,7 +831,7 @@ function renderGame(r){
   var hist=gameHistory(g).map(function(h){return{name:(byId[h.pid]?byId[h.pid].name:h.name||"?"),guess:h.guess}});
   renderStage({lo:num(g.lo),hi:num(g.hi),round:num(g.round),rounds:r.settings.rounds,roomCode:me.code,
     turnName:turnPlayer?turnPlayer.name:"?",myTurn:myTurn,history:hist,
-    teamMode:r.settings.mode==="team",
+    teamMode:r.settings.mode==="team",style:r.settings.style||"trap",
     scores:players.map(function(p){return{name:p.name,team:p.team,hits:p.hits,me:p.id===me.id,now:p.id===turnId,online:p.online}})});
   $("skipBtn").style.display=(me.isHost&&!myTurn)?"block":"none";
   if(!$("scr-game").classList.contains("on")){show("scr-game");guessStr="";renderGuess()}
@@ -669,8 +840,8 @@ function renderGame(r){
     lastAnnouncedTurnKey=key;
     log("輪到 "+(turnPlayer?turnPlayer.name:"?")+" 範圍"+g.lo+"-"+g.hi+(myTurn?"（我）":""));
     if(myTurn){vibrate(200);beep(990,0.18)}
-    if(me.isHost&&turnPlayer)speak("輪到"+turnPlayer.name+"，大過"+g.lo+"，細過"+g.hi);
-    else if(myTurn)speak("輪到你，大過"+g.lo+"，細過"+g.hi);
+    if(me.isHost&&turnPlayer)speak("輪到"+turnPlayer.name+"，"+g.lo+"至"+g.hi);
+    else if(myTurn)speak("輪到你，"+g.lo+"至"+g.hi);
   }
 }
 function renderEnd(r){
@@ -678,11 +849,13 @@ function renderEnd(r){
   var key=g.round+":"+g.hit.at,final=r.phase==="finished";
   if(key!==endShownKey){
     endShownKey=key;popSound();vibrate([200,80,200]);
-    log("中伏 "+g.hit.name+" 數字"+g.hit.number+" 第"+g.round+"鋪"+(final?" 全場完":""));
-    if(me.isHost)speak(g.hit.name+"中伏啦，係"+g.hit.number);
+    log(styleWord(r.settings.style)+" "+g.hit.name+" 數字"+g.hit.number+" 第"+g.round+"鋪"+(final?" 全場完":""));
+    if(me.isHost)speak(isWinStyle(r.settings.style)
+      ?(g.hit.name+"估中勝利，係"+g.hit.number)
+      :(g.hit.name+"中伏啦，係"+g.hit.number));
   }
   showEnd({hitName:g.hit.name,number:g.hit.number,round:g.round,rounds:r.settings.rounds,
-    teamMode:r.settings.mode==="team",final:final,
+    teamMode:r.settings.mode==="team",style:r.settings.style||"trap",final:final,
     scores:sortedPlayers(r).map(function(p){return{name:p.name,team:p.team,hits:p.hits,me:p.id===me.id}}),
     canNext:me.isHost,nextLabel:final?"再玩一次（返大堂）":"下一鋪"});
   if(!me.isHost)$("endSub").textContent+=" 等房主決定下一步。";
@@ -692,7 +865,7 @@ $("nextBtn").onclick=guarded(function(){
     if(solo.round>=solo.rounds){solo.round=1;solo.hits=0}else solo.round++;
     solo.lo=0;solo.hi=100;solo.seed=newSeed();solo.history=[];
     guessStr="";renderGuess();renderSolo();show("scr-game");
-    speak("第"+solo.round+"鋪，零至一百，邊個估先？");
+    speak("第"+solo.round+"鋪，0至100，邊個估先？");
     log("單機第"+solo.round+"鋪");return}
   if(!room||!me.isHost)return;
   if(room.phase==="finished"){
@@ -714,6 +887,7 @@ $("skipBtn").onclick=guarded(function(){
     .catch(function(e){log("跳過失敗 "+e.message)});
 });
 function submitGuess(){
+  cancelVoice("提交數字");
   if(solo){
     var g0=validateGuess(solo.lo,solo.hi);if(g0==null)return;
     log("單機估 "+g0);soloGuess(g0);return}

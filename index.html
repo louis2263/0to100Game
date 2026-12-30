@@ -12,7 +12,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"
 body{min-height:100dvh;background:radial-gradient(120% 70% at 50% 0%,#26308f 0%,#0b1140 55%,#05081f 100%)}
 button{font:inherit;cursor:pointer;border:0;min-height:36px}
 input{font:inherit}
-.wrap{max-width:560px;margin:0 auto;padding:14px 14px 120px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .screen{display:none}.screen.on{display:block}
 #cover{position:fixed;inset:0;z-index:40;background:#05081f}
 #cover img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
@@ -90,13 +90,10 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 .boom .big{font-size:64px;line-height:1}
 .boom h2{font-size:30px;margin:8px 0 2px}
 .boom .num{font-size:84px;font-weight:900;color:var(--gold);line-height:1.1;text-shadow:0 0 30px #ffc93c88}
-#ver{position:fixed;right:10px;bottom:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:#ffffff88;font-size:12px;z-index:30;pointer-events:none}
-#debugBar{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#0a0f38f2;border-top:1px solid var(--line);padding:6px 10px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-#debugBar .bar{display:flex;align-items:center;gap:8px}
-#debugBar .bar b{flex:1;font-size:14px}
-#debugBar button{min-height:36px;padding:6px 14px;border-radius:10px;background:#ffffff16;color:#fff;font-weight:800;border:1px solid var(--line)}
-#debugLog{display:none;max-height:32dvh;overflow:auto;font-size:12px;line-height:1.5;color:#cfe3ff;white-space:pre-wrap;word-break:break-all;margin-top:6px}
-#debugLog.on{display:block}
+#ver{position:fixed;right:10px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));color:#ffffff88;font-size:12px;z-index:30;pointer-events:none}
+#errorBar{display:none;position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:60;background:#8f1230;border:2px solid var(--red);border-radius:14px;padding:12px 44px 12px 14px;font-size:15px;font-weight:800;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.5);word-break:break-word}
+#errorBar.on{display:block}
+#errorBar button{position:absolute;right:6px;top:6px;width:36px;min-height:36px;border-radius:10px;background:#ffffff22;color:#fff;font-size:18px;font-weight:900}
 /* 遊戲版面修短：手機一屏睇晒開口掣同語音掣 */
 .wrap{padding-top:8px}
 #scr-game .roundbar{font-size:13px;line-height:1.3}
@@ -279,31 +276,24 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 </div>
 
 <div id="ver"></div>
-<div id="debugBar">
-  <div class="bar"><b>Debug</b>
-    <button id="dbgCopy">複製</button><button id="dbgClear">清除</button><button id="dbgToggle">展開</button>
-  </div>
-  <div id="debugLog"></div>
-</div>
+<div id="errorBar" role="alert"><span id="errorText"></span><button id="errorClose" aria-label="關閉錯誤訊息">×</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 "use strict";
-var VERSION="v2026.12.30.6";
+var VERSION="v2026.12.30.7";
 document.getElementById("ver").textContent=VERSION;
 var $=function(id){return document.getElementById(id)};
 function num(v){var n=Number(v);return isFinite(n)?Math.round(n):0}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var dbgLines=[];
-function log(m){var line=new Date().toTimeString().slice(0,8)+" "+m;dbgLines.push(line);if(dbgLines.length>300)dbgLines.shift();
-  var el=$("debugLog");el.textContent=dbgLines.join("\n");el.scrollTop=el.scrollHeight;try{console.log(line)}catch(e){}}
+function showError(m){$("errorText").textContent="⚠ "+m;$("errorBar").classList.add("on")}
+$("errorClose").onclick=function(){$("errorBar").classList.remove("on")};
+function log(m){try{console.log(new Date().toTimeString().slice(0,8)+" "+m)}catch(e){}
+  if(/ERROR|失敗|錯誤/.test(String(m)))showError(m)}
 window.addEventListener("error",function(e){log("ERROR "+(e.message||e.type))});
-$("dbgToggle").onclick=function(){var on=$("debugLog").classList.toggle("on");this.textContent=on?"收埋":"展開"};
-$("dbgClear").onclick=function(){dbgLines=[];$("debugLog").textContent=""};
-$("dbgCopy").onclick=function(){var txt=dbgLines.join("\n");
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){log("debug 已複製")},function(){log("複製失敗")});
-  else log("呢部機唔支援複製")};
+window.addEventListener("unhandledrejection",function(e){
+  log("ERROR "+((e.reason&&e.reason.message)||e.reason||"未知錯誤"))});
 log("開口中 "+VERSION+" 載入");
 
 var AC=null;

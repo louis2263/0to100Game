@@ -254,7 +254,7 @@ input.txt.code{font-size:30px;letter-spacing:10px;font-weight:900}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 "use strict";
-var VERSION="v2026.12.30.3";
+var VERSION="v2026.12.30.4";
 document.getElementById("ver").textContent=VERSION;
 var $=function(id){return document.getElementById(id)};
 function num(v){var n=Number(v);return isFinite(n)?Math.round(n):0}
@@ -840,8 +840,7 @@ function renderGame(r){
     lastAnnouncedTurnKey=key;
     log("輪到 "+(turnPlayer?turnPlayer.name:"?")+" 範圍"+g.lo+"-"+g.hi+(myTurn?"（我）":""));
     if(myTurn){vibrate(200);beep(990,0.18)}
-    if(me.isHost&&turnPlayer)speak("輪到"+turnPlayer.name+"，"+g.lo+"至"+g.hi);
-    else if(myTurn)speak("輪到你，"+g.lo+"至"+g.hi);
+    if(turnPlayer)speak("輪到"+turnPlayer.name+"，"+g.lo+"至"+g.hi);
   }
 }
 function renderEnd(r){
@@ -850,7 +849,7 @@ function renderEnd(r){
   if(key!==endShownKey){
     endShownKey=key;popSound();vibrate([200,80,200]);
     log(styleWord(r.settings.style)+" "+g.hit.name+" 數字"+g.hit.number+" 第"+g.round+"鋪"+(final?" 全場完":""));
-    if(me.isHost)speak(isWinStyle(r.settings.style)
+    speak(isWinStyle(r.settings.style)
       ?(g.hit.name+"估中勝利，係"+g.hit.number)
       :(g.hit.name+"中伏啦，係"+g.hit.number));
   }
